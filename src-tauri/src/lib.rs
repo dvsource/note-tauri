@@ -39,6 +39,8 @@ pub fn run() {
                         if !window.is_visible().unwrap() {
                             let _ = window.move_window(Position::TrayBottomCenter);
                             let _ = window.show();
+                            let _ = window.set_focus();
+                            window.top
                         } else {
                             let _ = window.hide();
                         }

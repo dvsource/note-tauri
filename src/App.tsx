@@ -1,49 +1,46 @@
 import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
 import "./App.css";
+import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
+import { Button } from "./components/ui/button";
+import { Input } from "./components/ui/input";
+
+const DEFAULT_NOTE_TEXT = "Type your note here...";
 
 function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
-
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
-  }
+  const [note, setNote] = useState("");
 
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
-
-      <div className="row">
-        <a href="https://vitejs.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://reactjs.org" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
+    <main className="p-2 h-screen flex flex-col">
+      <header className="flex items-center justify-between mb-2 gap-2">
+        <div className="flex items-center space-x-1">
+          <Button variant="outline" size="icon" className="cursor-pointer">
+            <FaArrowLeft />
+          </Button>
+          <Button variant="outline" size="icon" className="cursor-pointer">
+            <FaArrowRight />
+          </Button>
+        </div>
+        <Input type="text" placeholder="Search notes..." className="p-1 border rounded" />
+      </header>
+      <section className="rounded shadow flex-1">
+        <div
+          tabIndex={0}
+          contentEditable
+          className="min-h-full p-2 border rounded"
+          onFocus={(e) => {
+            if (e.target.innerText === DEFAULT_NOTE_TEXT) {
+              e.target.innerText = "";
+            }
+          }}
+          onBlur={(e) => {
+            if (e.target.innerText === "") {
+              e.target.innerText = DEFAULT_NOTE_TEXT;
+            }
+          }}
+        >
+          {DEFAULT_NOTE_TEXT}
+        </div>
+      </section>
     </main>
   );
 }
