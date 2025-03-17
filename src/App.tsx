@@ -1,13 +1,36 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import { Button } from "./components/ui/button";
 import { Input } from "./components/ui/input";
+import { invoke } from '@tauri-apps/api/core'
 
 const DEFAULT_NOTE_TEXT = "Type your note here...";
 
 function App() {
-  const [note, setNote] = useState("");
+  const [lastPressTime, setLastPressTime] = useState(0);
+  const doublePressInterval = 300;
+
+  const handleKeyDown = (event: { key: string; }) => {
+    if (event.key === "Escape") {
+      const currentTime = Date.now();
+      if (currentTime - lastPressTime < doublePressInterval) {
+        handleDoublePress();
+      }
+      setLastPressTime(currentTime);
+    }
+  };
+
+  const handleDoublePress = () => {
+    invoke('escape').then();
+  };
+
+  useEffect(() => {
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [lastPressTime]);
 
   return (
     <main className="p-2 h-screen flex flex-col">
@@ -25,7 +48,7 @@ function App() {
       <section className="rounded shadow flex-1">
         <div
           tabIndex={0}
-          contentEditable
+          contentEditable suppressContentEditableWarning
           className="min-h-full p-2 border rounded"
           onFocus={(e) => {
             if (e.target.innerText === DEFAULT_NOTE_TEXT) {

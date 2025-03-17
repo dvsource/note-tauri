@@ -7,8 +7,8 @@ use tauri_plugin_positioner::{Position, WindowExt};
 
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 #[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
+fn escape(window: tauri::Window) {
+    let _ = window.hide();
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -40,7 +40,6 @@ pub fn run() {
                             let _ = window.move_window(Position::TrayBottomCenter);
                             let _ = window.show();
                             let _ = window.set_focus();
-                            window.top
                         } else {
                             let _ = window.hide();
                         }
@@ -50,7 +49,7 @@ pub fn run() {
 
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![greet])
+        .invoke_handler(tauri::generate_handler![escape])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
