@@ -47,6 +47,39 @@ pub fn run() {
                 })
                 .build(app)?;
 
+            #[cfg(desktop)]
+            {
+                use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
+
+                let ctrl_n_shortcut = Shortcut::new(Some(Modifiers::CONTROL), Code::KeyN);
+                app.handle().plugin(
+                    tauri_plugin_global_shortcut::Builder::new().with_handler(move |_app, shortcut, event| {
+                        println!("{:?}", shortcut);
+                        if shortcut == &ctrl_n_shortcut {
+                            match event.state() {
+                                ShortcutState::Pressed => {
+                                    let webview = _app.get_webview_window("main").unwrap();
+                                    let window = webview.as_ref().window();
+                                    if !window.is_visible().unwrap() {
+                                        // if let Err(e) = window.move_window(Position::TrayBottomCenter) { // Panics
+                                            // eprintln!("Failed to set window position: {:?}", e);
+                                        // }
+                                        let _ = window.show();
+                                        let _ = window.set_focus();
+                                    } else {
+                                        let _ = window.hide();
+                                    }
+                                }
+                                _ => {}
+                            }
+                        }
+                    })
+                    .build(),
+                )?;
+
+                app.global_shortcut().register(ctrl_n_shortcut)?;
+            }
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![escape])
